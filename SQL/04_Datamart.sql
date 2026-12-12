@@ -1,0 +1,164 @@
+﻿-- GoVentes BI | goventes_DM | SQL Server 2025
+-- Fresh installation only. Do not run against existing project databases.
+-- Run in SQLCMD mode so errors stop the script.
+:ON ERROR EXIT
+USE [master];
+GO
+IF DB_ID(N'goventes_DM') IS NOT NULL
+    THROW 50001, 'Database already exists. Installation stopped.', 1;
+GO
+CREATE DATABASE [goventes_DM];
+GO
+ALTER DATABASE [goventes_DM] SET COMPATIBILITY_LEVEL = 170;
+ALTER DATABASE [goventes_DM] SET AUTO_CLOSE OFF;
+ALTER DATABASE [goventes_DM] SET RECOVERY SIMPLE;
+GO
+SET ANSI_NULLS ON;
+SET ANSI_PADDING ON;
+SET ANSI_WARNINGS ON;
+SET ARITHABORT ON;
+SET CONCAT_NULL_YIELDS_NULL ON;
+SET QUOTED_IDENTIFIER ON;
+SET NUMERIC_ROUNDABORT OFF;
+GO
+USE [goventes_DM]
+GO
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[Dim_Client](
+	[ClientKey] [int] IDENTITY(1,1) NOT NULL,
+	[RETAILER_CONTACT_CODE] [int] NOT NULL,
+	[RETAILER_SITE_CODE] [int] NULL,
+	[RETAILER_NAME] [nvarchar](50) NULL,
+	[FIRST_NAME] [nvarchar](25) NULL,
+	[LAST_NAME] [nvarchar](30) NULL,
+	[GENDER_CODE] [smallint] NULL,
+	[JOB_POSITION_EN] [nvarchar](40) NULL,
+	[JOB_POSITION_FR] [nvarchar](40) NULL,
+	[PHONE_NUMBER] [nvarchar](20) NULL,
+	[EMAIL] [nvarchar](40) NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[ClientKey] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[Dim_Date](
+	[DateKey] [int] NOT NULL,
+	[FullDate] [date] NULL,
+	[Jour] [tinyint] NULL,
+	[Mois] [tinyint] NULL,
+	[NomMois] [nvarchar](20) NULL,
+	[Trimestre] [tinyint] NULL,
+	[Annee] [smallint] NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[DateKey] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[Dim_Filiale](
+	[FilialeKey] [int] IDENTITY(1,1) NOT NULL,
+	[BRANCH_CODE] [int] NOT NULL,
+	[ADDRESS1] [nvarchar](40) NULL,
+	[ADDRESS2] [nvarchar](40) NULL,
+	[CITY] [nvarchar](20) NULL,
+	[PROV_STATE] [nvarchar](20) NULL,
+	[POSTAL_ZONE] [nvarchar](10) NULL,
+	[COUNTRY_CODE] [int] NULL,
+	[ORGANIZATION_CODE] [nvarchar](10) NULL,
+	[WAREHOUSE_BRANCH_CODE] [int] NULL,
+	[BranchVersionKey] [int] NULL,
+	[IsCurrent] [bit] NULL,
+	[DateDebutValidite] [datetime2](7) NULL,
+	[DateFinValidite] [datetime2](7) NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[FilialeKey] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[Dim_Produit](
+	[ProduitKey] [int] IDENTITY(1,1) NOT NULL,
+	[PRODUCT_NUMBER] [int] NOT NULL,
+	[BASE_PRODUCT_NUMBER] [int] NULL,
+	[INTRODUCTION_DATE] [date] NULL,
+	[DISCONTINUED_DATE] [date] NULL,
+	[PRODUCT_TYPE_CODE] [int] NULL,
+	[PRODUCT_COLOR_CODE] [int] NULL,
+	[PRODUCT_SIZE_CODE] [int] NULL,
+	[PRODUCT_BRAND_CODE] [int] NULL,
+	[PRODUCTION_COST] [decimal](19, 2) NULL,
+	[GROSS_MARGIN] [float] NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[ProduitKey] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[Fact_Ventes](
+	[VenteKey] [int] IDENTITY(1,1) NOT NULL,
+	[ORDER_DETAIL_CODE] [int] NOT NULL,
+	[ORDER_NUMBER] [int] NOT NULL,
+	[DateCommandeKey] [int] NOT NULL,
+	[DateClotureKey] [int] NOT NULL,
+	[DateExpeditionKey] [int] NOT NULL,
+	[ProduitKey] [int] NOT NULL,
+	[FilialeKey] [int] NOT NULL,
+	[ClientKey] [int] NOT NULL,
+	[SALES_STAFF_CODE] [int] NULL,
+	[ORDER_METHOD_CODE] [int] NULL,
+	[PROMOTION_CODE] [int] NULL,
+	[Quantity] [int] NOT NULL,
+	[UnitCost] [decimal](19, 2) NOT NULL,
+	[UnitPrice] [decimal](19, 2) NOT NULL,
+	[UnitSalePrice] [decimal](19, 2) NOT NULL,
+	[TotalCout]  AS ([Quantity]*[UnitCost]) PERSISTED,
+	[ChiffreAffaires]  AS ([Quantity]*[UnitSalePrice]) PERSISTED,
+	[Marge]  AS ([Quantity]*([UnitSalePrice]-[UnitCost])) PERSISTED,
+PRIMARY KEY CLUSTERED 
+(
+	[VenteKey] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+ALTER TABLE [dbo].[Fact_Ventes]  WITH CHECK ADD FOREIGN KEY([ClientKey])
+REFERENCES [dbo].[Dim_Client] ([ClientKey])
+GO
+ALTER TABLE [dbo].[Fact_Ventes]  WITH CHECK ADD FOREIGN KEY([DateCommandeKey])
+REFERENCES [dbo].[Dim_Date] ([DateKey])
+GO
+ALTER TABLE [dbo].[Fact_Ventes]  WITH CHECK ADD FOREIGN KEY([DateClotureKey])
+REFERENCES [dbo].[Dim_Date] ([DateKey])
+GO
+ALTER TABLE [dbo].[Fact_Ventes]  WITH CHECK ADD FOREIGN KEY([DateExpeditionKey])
+REFERENCES [dbo].[Dim_Date] ([DateKey])
+GO
+ALTER TABLE [dbo].[Fact_Ventes]  WITH CHECK ADD FOREIGN KEY([FilialeKey])
+REFERENCES [dbo].[Dim_Filiale] ([FilialeKey])
+GO
+ALTER TABLE [dbo].[Fact_Ventes]  WITH CHECK ADD FOREIGN KEY([ProduitKey])
+REFERENCES [dbo].[Dim_Produit] ([ProduitKey])
+GO
+USE [master]
+GO
+ALTER DATABASE [goventes_DM] SET  READ_WRITE 
+GO

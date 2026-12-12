@@ -1,0 +1,131 @@
+﻿-- GoVentes BI | goventes_STG | SQL Server 2025
+-- Fresh installation only. Do not run against existing project databases.
+-- Run in SQLCMD mode so errors stop the script.
+:ON ERROR EXIT
+USE [master];
+GO
+IF DB_ID(N'goventes_STG') IS NOT NULL
+    THROW 50001, 'Database already exists. Installation stopped.', 1;
+GO
+CREATE DATABASE [goventes_STG];
+GO
+ALTER DATABASE [goventes_STG] SET COMPATIBILITY_LEVEL = 170;
+ALTER DATABASE [goventes_STG] SET AUTO_CLOSE OFF;
+ALTER DATABASE [goventes_STG] SET RECOVERY SIMPLE;
+GO
+SET ANSI_NULLS ON;
+SET ANSI_PADDING ON;
+SET ANSI_WARNINGS ON;
+SET ARITHABORT ON;
+SET CONCAT_NULL_YIELDS_NULL ON;
+SET QUOTED_IDENTIFIER ON;
+SET NUMERIC_ROUNDABORT OFF;
+GO
+USE [goventes_STG]
+GO
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[err_order_details](
+	[ORDER_DETAIL_CODE] [int] NULL,
+	[ORDER_NUMBER] [int] NULL,
+	[SHIP_DATE] [datetime] NULL,
+	[PRODUCT_NUMBER] [int] NULL,
+	[PROMOTION_CODE] [int] NULL,
+	[QUANTITY] [int] NULL,
+	[UNIT_COST] [decimal](19, 2) NULL,
+	[UNIT_PRICE] [decimal](19, 2) NULL,
+	[UNIT_SALE_PRICE] [decimal](19, 2) NULL,
+	[ERR_REASON] [nvarchar](100) NULL,
+	[ERR_DATE] [datetime] NULL
+) ON [PRIMARY]
+GO
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[stg_branch](
+	[BRANCH_CODE] [int] NULL,
+	[ADDRESS1] [nvarchar](40) NULL,
+	[ADDRESS2] [nvarchar](40) NULL,
+	[CITY] [nvarchar](20) NULL,
+	[PROV_STATE] [nvarchar](20) NULL,
+	[POSTAL_ZONE] [nvarchar](10) NULL,
+	[COUNTRY_CODE] [int] NULL,
+	[ORGANIZATION_CODE] [nvarchar](10) NULL,
+	[WAREHOUSE_BRANCH_CODE] [int] NULL
+) ON [PRIMARY]
+GO
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[stg_order_details](
+	[ORDER_DETAIL_CODE] [int] NULL,
+	[ORDER_NUMBER] [int] NULL,
+	[SHIP_DATE] [datetime] NULL,
+	[PRODUCT_NUMBER] [int] NULL,
+	[PROMOTION_CODE] [int] NULL,
+	[QUANTITY] [int] NULL,
+	[UNIT_COST] [decimal](19, 2) NULL,
+	[UNIT_PRICE] [decimal](19, 2) NULL,
+	[UNIT_SALE_PRICE] [decimal](19, 2) NULL
+) ON [PRIMARY]
+GO
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[stg_order_header](
+	[ORDER_NUMBER] [int] NULL,
+	[RETAILER_NAME] [nvarchar](50) NULL,
+	[RETAILER_SITE_CODE] [int] NULL,
+	[RETAILER_CONTACT_CODE] [int] NULL,
+	[SALES_STAFF_CODE] [int] NULL,
+	[SALES_BRANCH_CODE] [int] NULL,
+	[ORDER_DATE] [datetime] NULL,
+	[ORDER_CLOSE_DATE] [datetime] NULL,
+	[ORDER_METHOD_CODE] [int] NULL
+) ON [PRIMARY]
+GO
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[stg_product](
+	[PRODUCT_NUMBER] [int] NULL,
+	[BASE_PRODUCT_NUMBER] [int] NULL,
+	[INTRODUCTION_DATE] [datetime] NULL,
+	[DISCONTINUED_DATE] [datetime] NULL,
+	[PRODUCT_TYPE_CODE] [int] NULL,
+	[PRODUCT_COLOR_CODE] [int] NULL,
+	[PRODUCT_SIZE_CODE] [int] NULL,
+	[PRODUCT_BRAND_CODE] [int] NULL,
+	[PRODUCTION_COST] [decimal](19, 2) NULL,
+	[GROSS_MARGIN] [float] NULL,
+	[PRODUCT_IMAGE] [nvarchar](20) NULL
+) ON [PRIMARY]
+GO
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[stg_retailer_contact](
+	[RETAILER_CONTACT_CODE] [int] NULL,
+	[RETAILER_SITE_CODE] [int] NULL,
+	[FIRST_NAME] [nvarchar](25) NULL,
+	[LAST_NAME] [nvarchar](30) NULL,
+	[GENDER_CODE] [smallint] NULL,
+	[JOB_POSITION_EN] [nvarchar](40) NULL,
+	[JOB_POSITION_FR] [nvarchar](40) NULL,
+	[PHONE_NUMBER] [nvarchar](20) NULL,
+	[EMAIL] [nvarchar](40) NULL
+) ON [PRIMARY]
+GO
+ALTER TABLE [dbo].[err_order_details] ADD  DEFAULT (getdate()) FOR [ERR_DATE]
+GO
+USE [master]
+GO
+ALTER DATABASE [goventes_STG] SET  READ_WRITE 
+GO

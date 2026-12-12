@@ -1,0 +1,12 @@
+﻿<?xml version="1.0"?>
+<DTS:ConnectionManager xmlns:DTS="www.microsoft.com/SqlServer/Dts"
+  DTS:ObjectName="__SQLEXPRESS.goventes_DWH"
+  DTS:DTSID="{42946FB5-7055-4A87-B818-F8EC7C75D181}"
+  DTS:CreationName="OLEDB">
+  <DTS:ObjectData>
+    <DTS:ConnectionManager
+      DTS:ConnectRetryCount="1"
+      DTS:ConnectRetryInterval="5"
+      DTS:ConnectionString="Data Source=.\SQLEXPRESS;Initial Catalog=goventes_DWH;Provider=SQLNCLI11.1;Integrated Security=SSPI;Application Name=SSIS-minipr-{42946FB5-7055-4A87-B818-F8EC7C75D181}.\SQLEXPRESS.goventes_DWH;Auto Translate=False;" />
+  </DTS:ObjectData>
+</DTS:ConnectionManager>

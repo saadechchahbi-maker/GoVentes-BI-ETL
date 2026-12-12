@@ -1,0 +1,32 @@
+# Visual Studio
+.vs/
+bin/
+obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# SSIS generated files
+*.ispac
+*.dtsConfig
+
+# Database files and backups
+*.mdf
+*.ldf
+*.ndf
+*.bak
+*.trn
+
+# Logs and temporary files
+*.log
+*.tmp
+
+# Sensitive configuration
+.env
+.env.*
+secrets.json
+
+# Windows
+Thumbs.db
+Desktop.ini
